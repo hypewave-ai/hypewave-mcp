@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.hypewave/hypewave",
+  "title": "Hypewave",
+  "description": "Generate images, video, music, speech and 3D with many AI models on one credit balance.",
+  "version": "1.0.0",
+  "websiteUrl": "https://hypewave.ai",
+  "icons": [
+    {
+      "src": "https://hypewave.ai/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://hypewave.ai/api/mcp"
+    }
+  ]
+}
