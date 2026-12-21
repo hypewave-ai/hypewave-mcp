@@ -1,5 +1,7 @@
 # Hypewave MCP Server
 
+[![Hypewave MCP connector](https://glama.ai/mcp/connectors/ai.hypewave/hypewave/badges/score.svg)](https://glama.ai/mcp/connectors/ai.hypewave/hypewave)
+
 Official remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for **[Hypewave](https://hypewave.ai)** — generate images, video, speech, sound effects, music, and 3D assets across leading AI models from a single credit balance.
 
 - **Remote Endpoint (Streamable HTTP):** `https://hypewave.ai/api/mcp`
