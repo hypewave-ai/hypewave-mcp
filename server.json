@@ -5,11 +5,17 @@
   "description": "Generate images, video, music, speech and 3D with many AI models on one credit balance.",
   "version": "1.0.0",
   "websiteUrl": "https://hypewave.ai",
+  "repository": {
+    "url": "https://github.com/hypewave-ai/hypewave-mcp",
+    "source": "github"
+  },
   "icons": [
     {
       "src": "https://hypewave.ai/icon-512.png",
       "mimeType": "image/png",
-      "sizes": ["512x512"]
+      "sizes": [
+        "512x512"
+      ]
     }
   ],
   "remotes": [

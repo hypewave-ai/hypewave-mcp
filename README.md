@@ -1,23 +1,40 @@
 # Hypewave MCP Server
 
 [![Hypewave MCP connector](https://glama.ai/mcp/connectors/ai.hypewave/hypewave/badges/score.svg)](https://glama.ai/mcp/connectors/ai.hypewave/hypewave)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Official remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for **[Hypewave](https://hypewave.ai)** — generate images, video, speech, sound effects, music, and 3D assets across leading AI models from a single credit balance.
+Official remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for **[Hypewave](https://hypewave.ai)**, an AI creative studio and multi-model aggregator. From an AI agent, generate images, video, music, sound effects, speech and 3D assets across leading AI models, and work with Hypewave canvases, Library references, chats, App Studio apps and workflows, all on one credit balance.
 
-- **Remote Endpoint (Streamable HTTP):** `https://hypewave.ai/api/mcp`
+- **Remote endpoint (Streamable HTTP):** `https://hypewave.ai/api/mcp`
 - **Official MCP Registry ID:** `ai.hypewave/hypewave`
-- **Authentication:** OAuth 2.1 (PKCE S256) or Bearer API key (`hw_live_…`)
-- **Documentation:** [hypewave.ai/mcp](https://hypewave.ai/mcp) · [hypewave.ai/docs](https://hypewave.ai/docs) · [OpenAPI spec](https://hypewave.ai/api/v1/openapi.json) · [Pricing](https://hypewave.ai/pricing)
+- **Authentication:** OAuth 2.1 (authorization code + PKCE `S256`, dynamic client registration). The client opens a Hypewave sign-in page and you approve it once. The MCP server does not accept workspace API keys; keys on the Developers page are for the [REST API](https://hypewave.ai/docs).
+- **Tools:** 55 (see [Tools](#tools-55))
+- **Links:** [MCP guide](https://hypewave.ai/mcp) · [Docs](https://hypewave.ai/docs) · [Privacy](https://hypewave.ai/legal/privacy) · [Terms](https://hypewave.ai/legal/terms)
 
-## Quick Setup
+## Install
 
-### Claude Code
-```bash
-claude mcp add --transport http hypewave https://hypewave.ai/api/mcp
+### VS Code (GitHub Copilot)
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Hypewave-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=hypewave&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fhypewave.ai%2Fapi%2Fmcp%22%7D)
+
+Or add to `.vscode/mcp.json`:
+```json
+{
+  "servers": {
+    "hypewave": {
+      "type": "http",
+      "url": "https://hypewave.ai/api/mcp"
+    }
+  }
+}
 ```
+Then start the server and approve the Hypewave sign-in. Guide: [hypewave.ai/mcp/vs-code](https://hypewave.ai/mcp/vs-code).
 
 ### Cursor
-Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+
+[![Install in Cursor](https://img.shields.io/badge/Cursor-Install_Hypewave-000000?logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=hypewave&config=eyJ1cmwiOiJodHRwczovL2h5cGV3YXZlLmFpL2FwaS9tY3AifQ%3D%3D)
+
+Or add to `.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
@@ -27,14 +44,51 @@ Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
   }
 }
 ```
+Guide: [hypewave.ai/mcp/cursor](https://hypewave.ai/mcp/cursor).
 
-### Claude Desktop
-1. Open **Settings → Connectors → Add custom connector** (or add a remote MCP server).
-2. Enter the server URL: `https://hypewave.ai/api/mcp`.
-3. Sign in with your Hypewave account when prompted via OAuth 2.1.
+### Grok Bot
+
+In the Grok Bot desktop app open **Connect apps → Add a custom connector**, name it `Hypewave`, choose **Remote HTTPS**, paste `https://hypewave.ai/api/mcp`, then choose **Add plugin → Authenticate** and approve Hypewave. Guide: [hypewave.ai/mcp/grok-bot](https://hypewave.ai/mcp/grok-bot).
+
+### Claude Code
+
+```bash
+claude mcp add --transport http hypewave https://hypewave.ai/api/mcp
+```
+Then run `/mcp` in a session, pick `hypewave`, and sign in. Guide: [hypewave.ai/mcp/claude-code](https://hypewave.ai/mcp/claude-code).
+
+### Claude (Claude.ai, Desktop, Cowork)
+
+Open **Customize → Connectors → Add custom connector**, name it `Hypewave`, paste `https://hypewave.ai/api/mcp`, leave the OAuth client id and secret empty, then connect and approve. Guide: [hypewave.ai/mcp/claude](https://hypewave.ai/mcp/claude).
+
+### Devin
+
+This repository is a Devin plugin: [`.devin-plugin/plugin.json`](.devin-plugin/plugin.json) declares the remote server and [`skills/hypewave/SKILL.md`](skills/hypewave/SKILL.md) explains how to use it. Install it in Devin with **Add plugin → From repository** (`hypewave-ai/hypewave-mcp`), or from a Devin session:
+```bash
+devin plugins install hypewave-ai/hypewave-mcp
+```
+Devin prompts you to authorize Hypewave over OAuth on the first tool call.
+
+### Cline
+
+Add a remote server to Cline's MCP settings (`cline_mcp_settings.json`):
+```json
+{
+  "mcpServers": {
+    "hypewave": {
+      "type": "streamableHttp",
+      "url": "https://hypewave.ai/api/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+Then click the server's authenticate button and approve Hypewave. Agent-driven setup steps are in [`llms-install.md`](llms-install.md).
 
 ### Windsurf
-Add to `~/.codeium/windsurf/mcp_config.json`:
+
+Add to `~/.codeium/windsurf/mcp_config.json` (Windsurf uses `serverUrl`):
 ```json
 {
   "mcpServers": {
@@ -44,67 +98,112 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
   }
 }
 ```
+Guide: [hypewave.ai/mcp/windsurf](https://hypewave.ai/mcp/windsurf).
 
-### Generic MCP Client (Bearer API Key)
-Create a workspace API key (`hw_live_…`) on the **Developers** page in [Hypewave](https://hypewave.ai) and send it as a Bearer token:
-```json
-{
-  "mcpServers": {
-    "hypewave": {
-      "type": "streamable-http",
-      "url": "https://hypewave.ai/api/mcp",
-      "headers": {
-        "Authorization": "Bearer hw_live_YOUR_API_KEY"
-      }
-    }
-  }
-}
-```
+### Docker MCP Toolkit
 
-## Tools (14)
+Hypewave is a hosted remote server, so no image is needed. Add it as a remote server with the URL `https://hypewave.ai/api/mcp` and authorize it with `docker mcp oauth authorize hypewave`.
 
-| Tool | Scope | Credits | Description |
-| :--- | :--- | :--- | :--- |
-| `list_models` | `models:read` | Free | List available AI models with id, maker, modality (`image`, `video`, `audio`, `3d`, `text`), tier, description, and default credit price. |
-| `get_model` | `models:read` | Free | Inspect one model's default price and supported `params` (aspect ratios, durations, resolutions, qualities, reference images, voices, languages, lyrics). |
-| `quote_generation` | `models:read` | Free | Preview credit cost and workspace eligibility for a model and parameter set before generating. |
-| `get_credits` | `account:read` | Free | Read workspace credit balance (plan, top-up, adjustment), plan limits, and daily connection usage. |
-| `generate_image` | `generations:write` | Spends credits | Generate or edit an image (pass `params.reference_asset_id` from `upload_reference` for editing/restyling). |
-| `generate_video` | `generations:write` | Spends credits | Generate, animate, edit, or continue a video clip (`params.reference_asset_id` or `params.reference_video_asset_ids`). |
-| `generate_audio` | `generations:write` | Spends credits | Generate a song, instrumental, or sound effect with a music or SFX model. |
-| `generate_speech` | `generations:write` | Spends credits | Convert a script into spoken audio / voice-over (billed by script length). |
-| `generate_3d` | `generations:write` | Spends credits | Generate a 3D asset (text-to-3D via `prompt` or image-to-3D via `params.reference_asset_id`). |
-| `get_generation` | `generations:read` | Free | Poll a generation by id (`wait_seconds` up to 25; optional `include_preview` for images) and read `output[].download_url`. |
-| `list_generations` | `generations:read` | Free | List workspace generations newest-first with `modality`, `status`, and cursor pagination. |
-| `cancel_generation` | `generations:write` | Free | Cancel a queued or running generation and refund reserved credits. |
-| `upload_reference` | `assets:write` | Free | Upload a reference image via `generation_id`, public `url`, or `data_base64` (up to 700 KB) for image editing, image-to-video, or image-to-3D. |
-| `list_assets` | `assets:read` | Free | List uploaded and saved reference files in the workspace newest-first. |
+### Any other MCP client
 
-## Typical Agent Workflow
+Point the client at `https://hypewave.ai/api/mcp` over Streamable HTTP. Setup pages for ChatGPT, Gemini, Codex, Zed, OpenClaw, Muse and Instinct are linked from [hypewave.ai/mcp](https://hypewave.ai/mcp).
 
-1. **Discover a model:** Call `list_models` (e.g., `modality: "image"` or `"video"`), then `get_model` to inspect its supported `params`.
-2. **Optional price check:** Call `quote_generation` or `get_credits`.
-3. **Start generation:** Call `generate_image`, `generate_video`, `generate_audio`, `generate_speech`, or `generate_3d` with a unique `idempotency_key` (8–64 chars, `[A-Za-z0-9:_-]`). Credits are reserved at start and automatically refunded if the job fails or is canceled.
-4. **Poll until complete:** Call `get_generation` with `wait_seconds: 25` until `status` is `succeeded`, `failed`, or `canceled`, then read `output[].download_url`.
+## Typical agent workflow
 
-## Authentication & Scopes
+1. **Pick a model:** `list_models` (filter with `modality`: `image`, `video`, `audio`, `3d`, `text`), then `get_model` with its id for the params it accepts.
+2. **Check the price:** `quote_generation` (free), or `get_credits` for the balance.
+3. **Generate:** `generate_image`, `generate_video`, `generate_audio`, `generate_speech` or `generate_3d` with a new `idempotency_key`. Credits are reserved at start and refunded if the job fails or is canceled. The call returns a generation id at once.
+4. **Collect the result:** `get_generation` with `wait_seconds: 25` until `status` is `succeeded`, `failed` or `canceled`. Files are in `output[].download_url`.
 
-- **OAuth 2.1 (recommended for interactive clients):** Authorization code flow with PKCE (`S256`) at `https://hypewave.ai/oauth/authorize` and `https://hypewave.ai/oauth/token`. Headless scripts can also use the device authorization flow at `POST https://hypewave.ai/oauth/device_authorization`.
-- **Bearer API Key:** `Authorization: Bearer hw_live_…` created from the workspace **Developers** page.
-- **Scopes:** `models:read`, `generations:read`, `generations:write`, `assets:read`, `assets:write`, `account:read`.
+See [`skills/hypewave/SKILL.md`](skills/hypewave/SKILL.md) for the full agent skill.
+
+## Tools (55)
+
+Taken from the live `tools/list` response of `https://hypewave.ai/api/mcp` on 2026-12-24.
+
+### Models, credits and generations
+
+| Tool | What it does |
+| :--- | :--- |
+| `list_models` | List available models with id, maker, modality, tier, description and default credit price. |
+| `get_model` | Read one model's default price and the params it accepts. |
+| `quote_generation` | Estimate the credits a generation needs and check eligibility. |
+| `get_credits` | Read the credit balance, plan, limits and this connection's daily credit limit. |
+| `generate_image` | Generate or edit an image. |
+| `generate_video` | Generate a video clip. |
+| `generate_audio` | Generate a song, instrumental or sound effect. |
+| `generate_speech` | Turn a script into spoken audio with a voice model. |
+| `generate_3d` | Generate a 3D asset (text-to-3D or image-to-3D). |
+| `get_generation` | Check a generation and get its output files. |
+| `list_generations` | List the workspace's generations, newest first. |
+| `cancel_generation` | Stop a queued or running generation and refund its credits. |
+| `delete_generation` | Delete a generation and its files. |
+
+### Files and references
+
+| Tool | What it does |
+| :--- | :--- |
+| `upload_reference` | Add a reference image from a generation, a public URL or base64 data. |
+| `list_assets` | List uploaded and saved reference files. |
+| `get_asset` | Read one Library file. |
+| `import_asset_from_url` | Import a file from a public https URL into the Library. |
+| `delete_asset` | Delete an uploaded Library file. |
+
+### Canvas
+
+| Tool | What it does |
+| :--- | :--- |
+| `list_canvases` | List canvases. |
+| `get_canvas` | Read one canvas. |
+| `create_canvas` | Create a canvas, optionally with nodes and edges. |
+| `update_canvas` | Rename a canvas or set its viewport. |
+| `delete_canvas` | Delete a canvas. |
+| `canvas_add_nodes` | Add nodes and optional edges. |
+| `canvas_update_nodes` | Move, resize or edit nodes. |
+| `canvas_delete_nodes` | Remove nodes and their edges. |
+| `canvas_manage_edges` | Add or remove connections between nodes. |
+
+### Library references: characters, palettes, brand kits
+
+| Tool | What it does |
+| :--- | :--- |
+| `list_characters` / `create_character` / `update_character` / `delete_character` | Manage saved characters. |
+| `list_color_palettes` / `create_color_palette` / `update_color_palette` / `delete_color_palette` | Manage saved color palettes. |
+| `list_brand_kits` / `create_brand_kit` / `update_brand_kit` / `delete_brand_kit` | Manage saved brand kits. |
+
+### Chat, App Studio and workflows
+
+| Tool | What it does |
+| :--- | :--- |
+| `list_chats` / `get_chat` / `create_chat` / `send_chat_message` / `delete_chat` | Work with Hypewave Chat conversations. |
+| `list_studio_apps` / `get_studio_app` / `create_studio_app` / `update_studio_app` / `publish_studio_app` / `delete_studio_app` | Build and publish App Studio apps and websites. |
+| `list_workflows` / `run_workflow` / `list_workflow_runs` / `get_workflow_run` | List and run multi-step workflow templates. |
+| `get_account` | Read workspace name, plan, balance, limits, scopes and usage. |
+
+## Authentication and scopes
+
+- `initialize` and `tools/list` work without a token. Every tool call needs an OAuth 2.1 access token; without one the server answers `401` with a `WWW-Authenticate` header pointing to `https://hypewave.ai/.well-known/oauth-protected-resource`.
+- OAuth endpoints are listed at `https://hypewave.ai/.well-known/oauth-authorization-server`. Clients register themselves at `https://hypewave.ai/oauth/register`.
+- Scopes: `models:read`, `generations:read`, `generations:write`, `assets:read`, `assets:write`, `account:read`.
+- Connected apps can be reviewed and disconnected on the Developers page in Hypewave, where you can also set a daily credit limit per connection.
+
+## Pricing
+
+MCP is included on every plan. Listing models and checking prices are free; generations spend the same credits as in the app. See [hypewave.ai/pricing](https://hypewave.ai/pricing).
 
 ## Agent Skills
 
-Looking for a `SKILL.md` you can install into Claude Code, Cursor, or Codex? See **[hypewave-ai/skills](https://github.com/hypewave-ai/skills)**.
+A standalone skill for Claude Code, Cursor or Codex is also published at [hypewave-ai/skills](https://github.com/hypewave-ai/skills).
 
 ## Links
 
 - Website: [https://hypewave.ai](https://hypewave.ai)
-- MCP Guide: [https://hypewave.ai/mcp](https://hypewave.ai/mcp)
-- API & Developer Docs: [https://hypewave.ai/docs](https://hypewave.ai/docs)
-- Pricing: [https://hypewave.ai/pricing](https://hypewave.ai/pricing)
+- MCP guide: [https://hypewave.ai/mcp](https://hypewave.ai/mcp)
+- Docs: [https://hypewave.ai/docs](https://hypewave.ai/docs)
+- Privacy: [https://hypewave.ai/legal/privacy](https://hypewave.ai/legal/privacy)
+- Terms: [https://hypewave.ai/legal/terms](https://hypewave.ai/legal/terms)
 - Support: [hello@hypewave.ai](mailto:hello@hypewave.ai)
 
 ## License
 
-MIT — © 2026 Infinee s.r.o.
+MIT, © 2026 Infinee s. r. o.
