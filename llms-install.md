@@ -8,8 +8,45 @@ Hypewave is a **hosted remote** MCP server. There is nothing to clone, build or 
 
 ## Cline
 
-1. Open Cline's MCP Servers settings and edit the MCP configuration (`cline_mcp_settings.json`).
-2. Add Hypewave under `mcpServers`:
+**Important:** Do **NOT** edit this repository's `.mcp.json` file. That file is for Devin. Do **NOT** create `cline_mcp_settings.json` inside the repository folder or your current workspace. Cline reads its user-level settings file in your home directory.
+
+### Cline CLI
+
+Run:
+
+```bash
+cline mcp install hypewave https://hypewave.ai/api/mcp --transport streamableHttp
+```
+
+For a non-interactive install (for example, when an agent runs the command), append `--yes`:
+
+```bash
+cline mcp install hypewave https://hypewave.ai/api/mcp --transport streamableHttp --yes
+```
+
+### Settings file locations
+
+Current versions of both the Cline VS Code extension and Cline CLI use the same user-level file:
+
+| Client | `cline_mcp_settings.json` location |
+| --- | --- |
+| Cline in VS Code — macOS | `~/.cline/data/settings/cline_mcp_settings.json` (`/Users/<you>/.cline/data/settings/cline_mcp_settings.json`) |
+| Cline in VS Code — Linux | `~/.cline/data/settings/cline_mcp_settings.json` (`/home/<you>/.cline/data/settings/cline_mcp_settings.json`) |
+| Cline in VS Code — Windows | `%USERPROFILE%\.cline\data\settings\cline_mcp_settings.json` |
+| Cline CLI — macOS and Linux | `~/.cline/data/settings/cline_mcp_settings.json` |
+| Cline CLI — Windows | `%USERPROFILE%\.cline\data\settings\cline_mcp_settings.json` |
+
+If `CLINE_MCP_SETTINGS_PATH` is set, use that file instead. If `CLINE_DATA_DIR` is set, the default file is `$CLINE_DATA_DIR/settings/cline_mcp_settings.json`.
+
+Older Cline VS Code extensions (before the migration to the shared settings file) used these locations. Edit them **only** if the installed extension still opens that file under **MCP Servers → Configure → Configure MCP Servers**:
+
+- macOS (legacy): `~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`
+- Linux (legacy): `~/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`
+- Windows (legacy): `%APPDATA%\Code\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json`
+
+### Manual configuration
+
+Edit the settings file listed above and add Hypewave under `mcpServers`. Preserve any existing servers. If the file does not exist, create it and its parent directories in the user's home directory.
 
 ```json
 {
@@ -24,8 +61,11 @@ Hypewave is a **hosted remote** MCP server. There is nothing to clone, build or 
 }
 ```
 
-3. Save. In the MCP Servers list, click **Authenticate** (or the sign-in prompt) next to `hypewave` and have the user approve Hypewave in the browser.
-4. Verify: the server shows as connected and lists tools such as `list_models`, `generate_image` and `get_generation`. Optionally call `list_models` with `{"modality": "image"}`.
+### Verify and sign in
+
+Cline can connect and list Hypewave tools without signing in. Verify that the server shows as connected and lists tools such as `list_models`, `generate_image` and `get_generation`.
+
+Calling a tool requires OAuth sign-in. In VS Code, click **Authenticate** (or the sign-in prompt) next to `hypewave` in the MCP Servers list. In Cline CLI, run `cline mcp` and choose the OAuth authorization action. Have the user approve Hypewave in the browser. Optionally call `list_models` with `{"modality": "image"}` after sign-in.
 
 ## Other clients
 
